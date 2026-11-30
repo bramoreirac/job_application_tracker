@@ -6,6 +6,13 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	const [applications, setApplications] = useState([])
 	const [isLoading, setIsLoading] = useState(true)
 	const [loadError, setLoadError] = useState('')
+	const [refreshCount, setRefreshCount] = useState(0)
+
+	function refreshApplications() {
+		setIsLoading(true)
+		setLoadError('')
+		setRefreshCount((count) => count + 1)
+	}
 
 	useEffect(() => {
 		const controller = new AbortController()
@@ -41,7 +48,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 
 		loadApplications()
 		return () => controller.abort()
-	}, [token, onSessionExpired])
+	}, [token, onSessionExpired, refreshCount])
 
 	return (
 		<div>
@@ -57,6 +64,9 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			</button>
 
 			<h2>My applications</h2>
+			<button type="button" onClick={refreshApplications} disabled={isLoading}>
+				Refresh list
+			</button>
 			{isLoading && <p>Loading Applications...</p>}
 			{loadError && <p role="alert">{loadError}</p>}
 			{!isLoading && !loadError && applications.length === 0 && (
