@@ -10,6 +10,8 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	const [company, setCompany] = useState('')
 	const [role, setRole] = useState('')
 	const [isCreating, setIsCreating] = useState(false)
+	const [createError, setCreateError] = useState('')
+	const [fieldErrors, setFieldErrors] = useState({})
 
 	function refreshApplications() {
 		setIsLoading(true)
@@ -20,6 +22,8 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	async function handleCreate(event) {
 		event.preventDefault()
 		setIsCreating(true)
+		setCreateError('')
+		setFieldErrors({})
 
 		try {
 			const response = await fetch(
@@ -38,13 +42,21 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 				onSessionExpired()
 				return
 			}
+
+			if (response.status === 400) {
+				const data = await response.json()
+				setFieldErrors(data)
+				setCreateError('Please correct the errors below.')
+				return
+			}
+
 			if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
 			setCompany('')
 			setRole('')
 			refreshApplications()
-		} catch (error) {
-			console.error('Unable to create application:', error)
+		} catch {
+			setCreateError('Unable to create application: Please try again.')
 		} finally {
 			setIsCreating(false)
 		}
@@ -105,18 +117,29 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 				<input
 					id="company"
 					value={company}
+					aria-invalid={Boolean(fieldErrors.company)}
+					aria-describedby={fieldErrors.company ? 'company-error' : undefined}
 					onChange={(event) => setCompany(event.target.value)}
 					required
 				/>
+				{fieldErrors.company && (
+					<p id="company-error">{fieldErrors.company.join(' ')}</p>
+				)}
 
 				<label htmlFor="role">Role</label>
 				<input
 					id="role"
 					value={role}
+					aria-invalid={Boolean(fieldErrors.role)}
+					aria-describedby={fieldErrors.role ? 'role-error' : undefined}
 					onChange={(event) => setRole(event.target.value)}
 					required
 				/>
+				{fieldErrors.role && (
+					<p id="role-error">{fieldErrors.role.join(' ')}</p>
+				)}
 
+				{createError && <p role="alert">{createError}</p>}
 				<button type="submit" disabled={isCreating}>
 					{isCreating ? 'Adding' : 'Add application'}
 				</button>
