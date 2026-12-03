@@ -18,6 +18,8 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	const [isUpdating, setIsUpdating] = useState(false)
 	const [updateError, setUpdateError] = useState('')
 	const [updateFieldErrors, setUpdateFieldErrors] = useState({})
+	const [deletingId, setDeletingId] = useState(null)
+	const [deleteError, setDeleteError] = useState('')
 
 	function refreshApplications() {
 		setIsLoading(true)
@@ -111,6 +113,37 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 		}
 	}
 
+	async function handleDelete(application) {
+		setDeletingId(application.id)
+		setDeleteError('')
+
+		try {
+			const response = await fetch(
+				`${import.meta.env.VITE_API_BASE_URL}/applications/${application.id}/`,
+				{
+					method: 'DELETE',
+					headers: { Authorization: `Token ${token}` },
+				},
+			)
+
+			if (response.status === 401) {
+				onSessionExpired()
+				return
+			}
+
+			if (!response.ok) throw new Error(`HTTP ${response.status}`)
+			if (editingApplication?.id === application.id) {
+				setEditingApplication(null)
+			}
+
+			refreshApplications()
+		} catch {
+			setDeleteError('Unable to delete application. Please try again.')
+		} finally {
+			setDeletingId(null)
+		}
+	}
+
 	useEffect(() => {
 		const controller = new AbortController()
 
@@ -195,6 +228,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			</form>
 
 			<h2>My applications</h2>
+			{deleteError && <p role="alert">{deleteError}</p>}
 			<button type="button" onClick={refreshApplications} disabled={isLoading}>
 				Refresh list
 			</button>
@@ -220,6 +254,13 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 						>
 							Edit
 						</button>
+						<button
+							type="button"
+							disabled={deletingId != null}
+							onClick={() => handleDelete(application)}
+						>
+							{deletingId === application.id ? 'Deleting' : 'Delete'}
+						</button>
 					</li>
 				))}
 			</ul>
@@ -227,7 +268,6 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			{editingApplication && (
 				<form onSubmit={handleUpdate}>
 					<h2>Edit application</h2>
-
 					<label htmlFor="edit-company">Company</label>
 					<input
 						id="edit-company"
