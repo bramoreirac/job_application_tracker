@@ -20,11 +20,18 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	const [updateFieldErrors, setUpdateFieldErrors] = useState({})
 	const [deletingId, setDeletingId] = useState(null)
 	const [deleteError, setDeleteError] = useState('')
+	const [editNotes, setEditNotes] = useState('')
+	const [editStatus, setEditStatus] = useState('saved')
+	const [editAppliedOn, setEditAppliedOn] = useState('')
 
 	function refreshApplications() {
 		setIsLoading(true)
 		setLoadError('')
 		setRefreshCount((count) => count + 1)
+	}
+
+	function displayErrors(errors) {
+		return Array.isArray(errors) ? errors.join(' ') : errors
 	}
 
 	async function handleCreate(event) {
@@ -88,6 +95,9 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 					body: JSON.stringify({
 						company: editCompany,
 						role: editRole,
+						notes: editNotes,
+						status: editStatus,
+						applied_on: editAppliedOn || null,
 					}),
 				},
 			)
@@ -250,6 +260,9 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 								setEditRole(application.role)
 								setUpdateError('')
 								setUpdateFieldErrors({})
+								setEditNotes(application.notes)
+								setEditStatus(application.status)
+								setEditAppliedOn(application.applied_on ?? '')
 							}}
 						>
 							Edit
@@ -292,6 +305,55 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 					/>
 					{updateFieldErrors.role && (
 						<p id="edit-role-error">{updateFieldErrors.role.join(' ')}</p>
+					)}
+
+					<label htmlFor="edit-notes">Notes</label>
+					<textarea
+						id="edit-notes"
+						value={editNotes}
+						aria-invalid={Boolean(updateFieldErrors.notes)}
+						aria-describedby={updateFieldErrors.notes ? 'edit-notes-error' : undefined}
+						onChange={(event) => setEditNotes(event.target.value)}
+						maxLength={2000}
+					/>
+					{updateFieldErrors.notes && (
+						<p id="edit-notes-error">{updateFieldErrors.notes.join(' ')}</p>
+					)}
+
+					<label htmlFor="edit-status">Status</label>
+					<select
+						id="edit-status"
+						value={editStatus}
+						aria-invalid={Boolean(updateFieldErrors.status)}
+						aria-describedby={updateFieldErrors.status ? 'edit-status-error' : undefined}
+						onChange={(event) => setEditStatus(event.target.value)}
+					>
+						<option value="saved">Saved</option>
+						<option value="applied">Applied</option>
+						<option value="interviewing">Interviewing</option>
+						<option value="offer">Offer</option>
+						<option value="rejected">Rejected</option>
+						<option value="withdrawn">Withdrawn</option>
+					</select>
+					{updateFieldErrors.status && (
+						<p id="edit-status-error">
+							{displayErrors(updateFieldErrors.status)}
+						</p>
+					)}
+
+					<label htmlFor="edit-applied-on">Application date</label>
+					<input
+						id="edit-applied-on"
+						type="date"
+						value={editAppliedOn}
+						aria-invalid={Boolean(updateFieldErrors.applied_on)}
+						aria-describedby={updateFieldErrors.applied_on ? 'edit-applied-on-error' : undefined}
+						onChange={(event) => setEditAppliedOn(event.target.value)}
+					/>
+					{updateFieldErrors.applied_on && (
+						<p id="edit-applied-on-error">
+							{displayErrors(updateFieldErrors.applied_on)}
+						</p>
 					)}
 
 					{updateError && <p role="alert">{updateError}</p>}
