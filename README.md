@@ -6,10 +6,11 @@ A private job application tracker built step by step with React and Django. The 
 
 - **Stage 1 complete:** Django REST Framework serves `GET /api/health/`, and the React page fetches it and displays the backend status. Local CORS allows `http://localhost:5173`.
 - **Stage 2 complete:** the `applications` app has an `Application` model, an initial migration applied to local SQLite, and a completed synthetic ORM create/filter/update/delete exercise.
-- **Stage 3 in progress:** Django registration, token login, current-user, and logout endpoints are implemented with protected API defaults. React has login and registration pages, plus a protected `/applications` route with a signed-in placeholder and logout.
+- **Stage 3 in progress:** Django registration, token login, current-user, and logout endpoints are implemented with protected API defaults. React has login and registration pages and a protected `/applications` route with logout.
 - Registration and login have a shared anonymous throttle of 10 requests per minute. Automated tests cover that limit, the login contract, registration, missing and invalid tokens, and logout token invalidation. Local API and browser checks covered registration, login, logout, route redirects, token invalidation, and returning to login after a browser reload. Broader authentication and validation tests remain to be written.
-- **Stage 4 in progress:** the application serializer validates input, including server-controlled fields, URLs, notes, and application dates and status transitions. Owner-scoped list/create and detail views are connected at `/api/applications/` and `/api/applications/<uuid>/`. Tests cover serializer rules, list/create ownership and authentication, rejection of supplied owners, and retrieval of an owned application. Detail update/delete and cross-user access still need endpoint tests.
-- The tracker dashboard, search, filters, hosted PostgreSQL, and deployment are still to be built. The schema viewer is configured locally; a SQLite viewer is still to be set up.
+- **Stage 4 in progress:** the owner-scoped application API supports create, list, retrieve, update, and delete, with serializer validation and endpoint tests for authentication, ownership, and date transitions. The React page supports creating, listing, editing, and deleting applications; the basic flow and date validation have been checked in the browser. Further frontend refinement and broader verification remain.
+- **Stage 5 started:** the list API supports validated status filtering and case-insensitive company/role search, with tests for their combination and owner isolation. Frontend filter controls, pagination, and summary counts remain to be built.
+- The Django schema viewer is configured locally, and the VS Code SQLite Viewer has been installed. Bruno request examples are in `bruno/`; its local secret variables keep token and password values out of the collection files. Hosted PostgreSQL and deployment remain pending.
 
 ## Stack
 
@@ -85,7 +86,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:5173`. The page should show **Backend status: ok** and redirect to the sign-in form. Use **Create an account** to register a local user, then return to sign in. The protected applications page currently shows a signed-in message and logout button; job tracking is not implemented yet. The example Vite variable contains only the public API address; never put a database password or authentication token in a `VITE_` variable. If PowerShell blocks `npm.ps1`, use `npm.cmd ci` and `npm.cmd run dev`.
+Open `http://localhost:5173`. The page should show **Backend status: ok** and redirect to the sign-in form. Use **Create an account** to register a local user, then return to sign in. The protected applications page supports the basic tracker flow. The example Vite variable contains only the public API address; never put a database password or authentication token in a `VITE_` variable. If PowerShell blocks `npm.ps1`, use `npm.cmd ci` and `npm.cmd run dev`.
 
 ## Current authentication API
 
@@ -101,11 +102,18 @@ Protected requests use `Authorization: Token <value>`. The React client holds th
 
 Anonymous registration and login requests share a limit of 10 per minute per client IP; exceeding it returns 429. The current cache-based throttle is a basic safeguard, not a complete distributed security boundary.
 
+## Application API
+
+Authenticated requests use the same `Authorization: Token <value>` header. `GET /api/applications/` currently returns an unpaginated list; `POST` creates a record with the authenticated user as owner. `GET`, `PATCH`, and `DELETE` on `/api/applications/<uuid>/` operate on owned records; another user's ID returns 404. Successful deletion returns an empty 204 response.
+
+The list accepts `?status=applied` and `?search=python`, separately or together. Status must be a valid model choice (an empty or unsupported value returns 400); search matches company or role case-insensitively. Both filters apply only to the authenticated user's records. Pagination and summary endpoints are planned, not yet implemented.
+
 ## Repository layout
 
 ```text
 backend/    Django project, accounts app, and applications app
 frontend/   React/Vite client
+bruno/      Local API request collection (configure secrets in Bruno)
 plan.md     Scope, API contract, and milestones
 guide.md    Hands-on learning stages and workflow
 ```
