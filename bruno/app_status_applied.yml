@@ -1,0 +1,23 @@
+info:
+  name: app_status_applied
+  type: http
+  seq: 3
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/applications/?status=applied"
+  headers:
+    - name: Authorization
+      value: Token {{raulToken}}
+  params:
+    - name: status
+      value: applied
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

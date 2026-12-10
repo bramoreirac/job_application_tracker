@@ -174,13 +174,14 @@ CORS allows exact frontend origins and Authorization/Content-Type; this token fl
   - [x] Enforce notes length, reject unsupported input fields, and validate status/date rules including partial updates; add focused tests.
 - [x] Implement owner-scoped list/create and detail views and connect their URLs; assign the owner on create.
 - [x] Test list/create ownership and authentication, rejection of a supplied owner, and retrieval of an owned record.
-- [ ] Test detail access across users, PATCH and delete behavior, including status/date transitions and unauthenticated access.
-- [ ] Connect frontend form/list/edit/delete with loading and error handling.
-- [ ] Test two users and guessed IDs before expanding UI.
-- [ ] Set up a SQLite viewer; the Django schema viewer has been configured locally.
+- [x] Test detail access across users, PATCH and delete behavior, including status/date transitions and unauthenticated access.
+- [x] Connect basic frontend form/list/edit/delete with loading and error handling; verify the basic flow and date transition in the browser.
+- [x] Test two users and access to another user's ID at the API level.
+- [x] Set up a SQLite viewer; the Django schema viewer has been configured locally.
 
 ### 5. Search, filters, summary, pagination
-- [ ] Implement scoped queries and status counts.
+- [x] Implement and test owner-scoped status filtering and case-insensitive company/role search, including their combination.
+- [ ] Implement pagination and summary status counts.
 - [ ] Build frontend controls, navigation, responsive cards/table.
 - [ ] Test filters together, empty pages, and summary privacy.
 

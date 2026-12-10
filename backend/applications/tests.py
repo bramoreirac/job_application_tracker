@@ -576,3 +576,116 @@ class ApplicationAPITests(APITestCase):
         application.refresh_from_db()
         self.assertEqual(application.status, "applied")
         self.assertEqual(application.applied_on, date(2026, 1, 1))
+
+    def test_filter_by_status_returns_only_users_matching_applications(self):
+
+        # Applications of self user
+        application = Application.objects.create(
+            owner=self.user,
+            company="Example Company",
+            role="Backend Developer",
+            status="applied",
+        )
+
+        Application.objects.create(
+            owner=self.user,
+            company="Another Company",
+            role="Python Developer",
+            status="saved",
+        )
+
+        # Applications of other user
+        other_user = get_user_model().objects.create_user(
+            username="other_user",
+            password="Synthetic-test-passphrase-654!",
+        )
+
+        Application.objects.create(
+            owner=other_user,
+            company="New Company",
+            role="UX Designer",
+            status="applied",
+        )
+
+        response = self.client.get(
+            self.url,
+            {"status": "applied"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data), 1)
+        self.assertEqual(response.data[0]["status"], "applied")
+        self.assertEqual(response.data[0]["id"], str(application.id))
+
+    def test_filter_rejects_invalid_status(self):
+        for value in ("unknown", ""):
+            with self.subTest(status=value):
+                response = self.client.get(self.url, {"status": value})
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("status", response.data)
+
+    def test_search_matches_company_or_role_case_insensitively(self):
+        company_match = Application.objects.create(
+            owner=self.user, company="PYTHON Labs", role="Designer"
+        )
+        role_match = Application.objects.create(
+            owner=self.user, company="Example Company", role="Python Developer"
+        )
+        Application.objects.create(
+            owner=self.user, company="Other Company", role="Analyst"
+        )
+
+        response = self.client.get(self.url, {"search": "pYtHoN"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            {item["id"] for item in response.data},
+            {str(company_match.id), str(role_match.id)},
+        )
+
+    def test_search_and_status_filter_preserve_owner_isolation(self):
+        matching_app = Application.objects.create(
+            owner=self.user,
+            company="Python Labs",
+            role="Developer",
+            status="applied",
+        )
+        Application.objects.create(
+            owner=self.user,
+            company="Python Labs",
+            role="Designer",
+            status="saved",
+        )
+        Application.objects.create(
+            owner=self.user,
+            company="Other Company",
+            role="Analyst",
+            status="applied",
+        )
+        other_user = get_user_model().objects.create_user(
+            username="search_other_user", password="Synthetic-test-passphrase-654!"
+        )
+        Application.objects.create(
+            owner=other_user,
+            company="Python Labs",
+            role="Developer",
+            status="applied",
+        )
+
+        response = self.client.get(self.url, {"search": "python", "status": "applied"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["id"] for item in response.data], [str(matching_app.id)])
+
+    def test_search_with_no_matches_returns_empty_list(self):
+        Application.objects.create(
+            owner=self.user,
+            company="Example",
+            role="Developer",
+        )
+
+        response = self.client.get(self.url, {"search": "not-present"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, [])
