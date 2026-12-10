@@ -6,6 +6,10 @@ info:
 http:
   method: GET
   url: "{{baseUrl}}/api/applications/"
+  headers:
+    - name: Authorization
+      value: Token {{raulToken}}
+  auth: inherit
 
 settings:
   encodeUrl: true
