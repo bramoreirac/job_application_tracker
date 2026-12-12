@@ -1,11 +1,15 @@
 from rest_framework import generics, serializers
 from .models import Application, Status
 from .serializers import ApplicationSerializer
-from django.db.models import Q
+from django.db.models import Q, Count
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.views import APIView
+from rest_framework.response import Response
+
 
 class ApplicationPagination(PageNumberPagination):
     page_size = 20
+
 
 class ApplicationListCreateView(generics.ListCreateAPIView):
     serializer_class = ApplicationSerializer
@@ -20,9 +24,7 @@ class ApplicationListCreateView(generics.ListCreateAPIView):
 
         if status is not None:
             if status not in Status.values:
-                raise serializers.ValidationError(
-                    {"status": "Choose a valid status."}
-                )
+                raise serializers.ValidationError({"status": "Choose a valid status."})
             queryset = queryset.filter(status=status)
 
         if search:
@@ -43,3 +45,18 @@ class ApplicationDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
 
         return Application.objects.filter(owner=self.request.user)
+
+
+class ApplicationSummaryView(APIView):
+    def get(self, request):
+        queryset = Application.objects.filter(owner=request.user)
+        counts = queryset.values("status").annotate(count=Count("id"))
+
+        summary = {status: 0 for status in Status.values}
+
+        for row in counts:
+            summary[row["status"]] = row["count"]
+
+        summary["total"] = sum(summary.values())
+
+        return Response(summary)

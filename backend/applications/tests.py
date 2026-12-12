@@ -713,3 +713,46 @@ class ApplicationAPITests(APITestCase):
         self.assertEqual(len(response.data["results"]), 1)
         self.assertIsNone(response.data["next"])
         self.assertIsNotNone(response.data["previous"])
+
+    def test_summary_counts_only_own_applications_and_includes_zeroes(self):
+        Application.objects.create(owner=self.user, company="First", role="Developer", status="saved")
+        Application.objects.create(owner=self.user, company="Second", role="Designer", status="saved")
+        Application.objects.create(owner=self.user, company="Third", role="Analyst", status="applied")
+        other_user = get_user_model().objects.create_user(
+            username="summary_other_user", password="Synthetic-test-passphrase-654!"
+        )
+        Application.objects.create(owner=other_user, company="Other", role="Developer", status="offer")
+
+        response = self.client.get(reverse("application-summary"), {"status": "offer", "search": "Other"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {
+            "saved": 2,
+            "applied": 1,
+            "interviewing": 0,
+            "offer": 0,
+            "rejected": 0,
+            "withdrawn": 0,
+            "total": 3,
+        })
+
+    def test_summary_empty_for_user_with_no_applications(self):
+        response = self.client.get(reverse("application-summary"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {
+            "saved": 0,
+            "applied": 0,
+            "interviewing": 0,
+            "offer": 0,
+            "rejected": 0,
+            "withdrawn": 0,
+            "total": 0,
+        })
+
+    def test_summary_requires_authentication(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(reverse("application-summary"))
+
+        self.assertEqual(response.status_code, 401)
