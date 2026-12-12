@@ -181,8 +181,9 @@ CORS allows exact frontend origins and Authorization/Content-Type; this token fl
 
 ### 5. Search, filters, summary, pagination
 - [x] Implement and test owner-scoped status filtering and case-insensitive company/role search, including their combination.
-- [ ] Implement pagination and summary status counts.
-- [ ] Build frontend controls, navigation, responsive cards/table.
+- [x] Implement 20-record page-number pagination and React previous/next navigation; verify page boundaries and deletion of the last record on a page in the browser.
+- [x] Implement and test owner-scoped summary status counts, including zero values, authentication, and independence from list filters.
+- [ ] Build frontend filter controls, summary display, and responsive cards/table.
 - [ ] Test filters together, empty pages, and summary privacy.
 
 ### 6. Verification
