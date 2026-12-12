@@ -2,9 +2,14 @@ from rest_framework import generics, serializers
 from .models import Application, Status
 from .serializers import ApplicationSerializer
 from django.db.models import Q
+from rest_framework.pagination import PageNumberPagination
+
+class ApplicationPagination(PageNumberPagination):
+    page_size = 20
 
 class ApplicationListCreateView(generics.ListCreateAPIView):
     serializer_class = ApplicationSerializer
+    pagination_class = ApplicationPagination
 
     def get_queryset(self):
         # Return only applications owned by the current user.

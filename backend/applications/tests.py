@@ -346,8 +346,8 @@ class ApplicationAPITests(APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]["id"], str(own_application.id))
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(response.data["results"][0]["id"], str(own_application.id))
 
     def test_list_requires_authentication(self):
         self.client.force_authenticate(user=None)
@@ -613,9 +613,9 @@ class ApplicationAPITests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]["status"], "applied")
-        self.assertEqual(response.data[0]["id"], str(application.id))
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(response.data["results"][0]["status"], "applied")
+        self.assertEqual(response.data["results"][0]["id"], str(application.id))
 
     def test_filter_rejects_invalid_status(self):
         for value in ("unknown", ""):
@@ -640,7 +640,7 @@ class ApplicationAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            {item["id"] for item in response.data},
+            {item["id"] for item in response.data["results"]},
             {str(company_match.id), str(role_match.id)},
         )
 
@@ -676,7 +676,7 @@ class ApplicationAPITests(APITestCase):
         response = self.client.get(self.url, {"search": "python", "status": "applied"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([item["id"] for item in response.data], [str(matching_app.id)])
+        self.assertEqual([item["id"] for item in response.data["results"]], [str(matching_app.id)])
 
     def test_search_with_no_matches_returns_empty_list(self):
         Application.objects.create(
@@ -688,4 +688,28 @@ class ApplicationAPITests(APITestCase):
         response = self.client.get(self.url, {"search": "not-present"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data, [])
+        self.assertEqual(response.data["results"], [])
+
+    def test_list_paginates_applications(self):
+
+        for index in range(21):
+            Application.objects.create(
+                owner=self.user,
+                company=f"Company {index}",
+                role="Developer",
+            )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 21)
+        self.assertEqual(len(response.data["results"]), 20)
+        self.assertIsNotNone(response.data["next"])
+        self.assertIsNone(response.data["previous"])
+
+        response = self.client.get(self.url, {"page": 2})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertIsNone(response.data["next"])
+        self.assertIsNotNone(response.data["previous"])

@@ -23,11 +23,21 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	const [editNotes, setEditNotes] = useState('')
 	const [editStatus, setEditStatus] = useState('saved')
 	const [editAppliedOn, setEditAppliedOn] = useState('')
+	const [page, setPage] = useState(1)
+	const [totalCount, setTotalCount] = useState(0)
+	const [hasNextPage, setHasNextPage] = useState(false)
+	const [hasPreviousPage, setHasPreviousPage] = useState(false)
 
 	function refreshApplications() {
 		setIsLoading(true)
 		setLoadError('')
 		setRefreshCount((count) => count + 1)
+	}
+
+	function changePage(nextPage) {
+		setIsLoading(true)
+		setLoadError('')
+		setPage(nextPage)
 	}
 
 	function displayErrors(errors) {
@@ -146,7 +156,11 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 				setEditingApplication(null)
 			}
 
-			refreshApplications()
+			if (page > 1 && applications.length === 1) {
+				changePage(page - 1)
+			} else {
+				refreshApplications()
+			}
 		} catch {
 			setDeleteError('Unable to delete application. Please try again.')
 		} finally {
@@ -160,7 +174,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 		async function loadApplications() {
 			try {
 				const response = await fetch(
-					`${import.meta.env.VITE_API_BASE_URL}/applications/`,
+					`${import.meta.env.VITE_API_BASE_URL}/applications/?page=${page}`,
 					{
 						headers: { Authorization: `Token ${token}` },
 						signal: controller.signal,
@@ -174,7 +188,10 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 				if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
 				const data = await response.json()
-				setApplications(data)
+				setApplications(data.results)
+				setTotalCount(data.count)
+				setHasNextPage(data.next !== null)
+				setHasPreviousPage(data.previous !== null)
 			} catch (error) {
 				if (error.name !== 'AbortError') {
 					setLoadError('Unable to load applications. Please try again.')
@@ -188,7 +205,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 
 		loadApplications()
 		return () => controller.abort()
-	}, [token, onSessionExpired, refreshCount])
+	}, [token, onSessionExpired, refreshCount, page])
 
 	return (
 		<div>
@@ -238,6 +255,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			</form>
 
 			<h2>My applications</h2>
+			<p>Total applications: {totalCount}</p>
 			{deleteError && <p role="alert">{deleteError}</p>}
 			<button type="button" onClick={refreshApplications} disabled={isLoading}>
 				Refresh list
@@ -277,6 +295,15 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 					</li>
 				))}
 			</ul>
+			<nav aria-label="Application pages">
+				<button type="button" disabled={isLoading || !hasPreviousPage} onClick={() => changePage(page - 1)}>
+					Previous
+				</button>
+				<span> Page {page} of {Math.max(1, Math.ceil(totalCount / 20))} </span>
+				<button type="button" disabled={isLoading || !hasNextPage} onClick={() => changePage(page + 1)}>
+					Next
+				</button>
+			</nav>
 
 			{editingApplication && (
 				<form onSubmit={handleUpdate}>
