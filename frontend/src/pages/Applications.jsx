@@ -27,6 +27,8 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	const [totalCount, setTotalCount] = useState(0)
 	const [hasNextPage, setHasNextPage] = useState(false)
 	const [hasPreviousPage, setHasPreviousPage] = useState(false)
+	const [summary, setSummary] = useState(null)
+	const [summaryError, setSummaryError] = useState('')
 
 	function refreshApplications() {
 		setIsLoading(true)
@@ -158,9 +160,8 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 
 			if (page > 1 && applications.length === 1) {
 				changePage(page - 1)
-			} else {
-				refreshApplications()
 			}
+			refreshApplications()
 		} catch {
 			setDeleteError('Unable to delete application. Please try again.')
 		} finally {
@@ -206,6 +207,39 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 		loadApplications()
 		return () => controller.abort()
 	}, [token, onSessionExpired, refreshCount, page])
+
+	useEffect(() => {
+		const controller = new AbortController()
+
+		async function loadSummary() {
+			try {
+				const response = await fetch(
+					`${import.meta.env.VITE_API_BASE_URL}/applications/summary/`,
+					{
+						headers: { Authorization: `Token ${token}` },
+						signal: controller.signal,
+					},
+				)
+
+				if (response.status === 401) {
+					onSessionExpired()
+					return
+				}
+				if (!response.ok) throw new Error(`HTTP ${response.status}`)
+
+				const data = await response.json()
+				setSummary(data)
+				setSummaryError('')
+			} catch (error) {
+				if (error.name !== 'AbortError') {
+					setSummaryError('Unable to load the application summary.')
+				}
+			}
+		}
+
+		loadSummary()
+		return () => controller.abort()
+	}, [token, onSessionExpired, refreshCount])
 
 	return (
 		<div>
@@ -253,6 +287,23 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 					{isCreating ? 'Adding' : 'Add application'}
 				</button>
 			</form>
+
+			<section aria-labelledby="summary-heading">
+				<h2 id="summary-heading">All your applications</h2>
+				{summaryError && <p role="alert">{summaryError}</p>}
+				{!summary && !summaryError && <p>Loading summary…</p>}
+				{summary && !summaryError && (
+					<ul>
+						<li>Total: {summary.total}</li>
+						<li>Saved: {summary.saved}</li>
+						<li>Applied: {summary.applied}</li>
+						<li>Interviewing: {summary.interviewing}</li>
+						<li>Offer: {summary.offer}</li>
+						<li>Rejected: {summary.rejected}</li>
+						<li>Withdrawn: {summary.withdrawn}</li>
+					</ul>
+				)}
+			</section>
 
 			<h2>My applications</h2>
 			<p>Total applications: {totalCount}</p>
