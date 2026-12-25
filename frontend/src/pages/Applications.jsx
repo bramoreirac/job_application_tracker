@@ -29,6 +29,9 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	const [hasPreviousPage, setHasPreviousPage] = useState(false)
 	const [summary, setSummary] = useState(null)
 	const [summaryError, setSummaryError] = useState('')
+	const [statusFilter, setStatusFilter] = useState('')
+	const [searchInput, setSearchInput] = useState('')
+	const [search, setSearch] = useState('')
 
 	function refreshApplications() {
 		setIsLoading(true)
@@ -174,8 +177,17 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 
 		async function loadApplications() {
 			try {
+
+				const params = new URLSearchParams({ page: String(page) })
+
+				if (statusFilter) {
+					params.set('status', statusFilter)
+				}
+				if (search) {
+					params.set('search', search)
+				}
 				const response = await fetch(
-					`${import.meta.env.VITE_API_BASE_URL}/applications/?page=${page}`,
+					`${import.meta.env.VITE_API_BASE_URL}/applications/?${params}`,
 					{
 						headers: { Authorization: `Token ${token}` },
 						signal: controller.signal,
@@ -206,7 +218,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 
 		loadApplications()
 		return () => controller.abort()
-	}, [token, onSessionExpired, refreshCount, page])
+	}, [token, onSessionExpired, refreshCount, page, statusFilter, search])
 
 	useEffect(() => {
 		const controller = new AbortController()
@@ -306,6 +318,52 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			</section>
 
 			<h2>My applications</h2>
+
+			<label htmlFor="status-filter">Filter by status</label>
+			<select
+				id="status-filter"
+				value={statusFilter}
+				onChange={(event) => {
+					setIsLoading(true)
+					setLoadError('')
+					setPage(1)
+					setStatusFilter(event.target.value)
+				}
+				}
+			>
+				<option value="">All statuses</option>
+				<option value="saved">Saved</option>
+				<option value="applied">Applied</option>
+				<option value="interviewing">Interviewing</option>
+				<option value="offer">Offer</option>
+				<option value="rejected">Rejected</option>
+				<option value="withdrawn">Withdrawn</option>
+			</select>
+
+			<form
+				onSubmit={(event) => {
+					event.preventDefault()
+					const nextSearch = searchInput.trim()
+
+					if (nextSearch === search && page === 1) {
+						refreshApplications()
+					} else {
+						setIsLoading(true)
+						setLoadError('')
+						setPage(1)
+						setSearch(nextSearch)
+					}
+				}}
+			>
+				<label htmlFor="application-search">Search company or role</label>
+				<input
+					id="application-search"
+					value={searchInput}
+					onChange={(event) => setSearchInput(event.target.value)}
+				/>
+				<button type="submit">Search</button>
+			</form>
+
 			<p>Total applications: {totalCount}</p>
 			{deleteError && <p role="alert">{deleteError}</p>}
 			<button type="button" onClick={refreshApplications} disabled={isLoading}>
@@ -314,7 +372,11 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			{isLoading && <p>Loading Applications...</p>}
 			{loadError && <p role="alert">{loadError}</p>}
 			{!isLoading && !loadError && applications.length === 0 && (
-				<p>No applications yet.</p>
+				<p>
+					{statusFilter || search
+						? 'No applications match your filters.'
+						: 'No applications yet.'}
+				</p>
 			)}
 			<ul>
 				{applications.map((application) => (
