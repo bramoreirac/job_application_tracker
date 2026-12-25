@@ -69,8 +69,15 @@ function App() {
 
   return (
     <main className="health-page">
-      <h1>Job Application Tracker</h1>
-      <p>Backend status: <strong>{health}</strong></p>
+      <header className="site-header">
+        <div className="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="miter">
+            <path d="M3 7.5h18v12H3zM8.5 7.5V4.5h7v3M3 12.5h18M10 12.5v2h4v-2" />
+          </svg>
+        </div>
+        <div className="brand-copy"><span>YOUR CAREER WORKSPACE</span><h1>Job Tracker</h1></div>
+        <p className="connection-status"><span className={health === 'ok' ? 'status-dot is-online' : 'status-dot'} aria-hidden="true" /> API: <strong>{health === 'ok' ? 'Connected' : health}</strong></p>
+      </header>
 
       <Routes>
         <Route path="/" element={<Navigate to="/login" replace />} />

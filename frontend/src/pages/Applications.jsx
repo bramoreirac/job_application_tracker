@@ -306,7 +306,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 
 	return (
 		<div className="application-page">
-			<p role="status">{message}</p>
+			<div className="dashboard-heading"><div><p className="eyebrow">YOUR OVERVIEW</p><h2>Applications</h2><p>Keep track of every opportunity, all in one place.</p></div>
 			{error && <p role="alert">{error}</p>}
 			<button
 				className="logout-button"
@@ -316,63 +316,25 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			>
 				{isSubmitting ? 'Signing out…' : 'Sign out'}
 			</button>
+			</div>
+			<p className="session-message" role="status">{message}</p>
 
-			<h2>Add an application</h2>
-			<form className="application-form" onSubmit={handleCreate}>
-				<label htmlFor="company">Company</label>
-				<input
-					id="company"
-					value={company}
-					aria-invalid={Boolean(fieldErrors.company)}
-					aria-describedby={fieldErrors.company ? 'company-error' : undefined}
-					onChange={(event) => setCompany(event.target.value)}
-					required
-				/>
-				{fieldErrors.company && (
-					<p id="company-error">{fieldErrors.company.join(' ')}</p>
-				)}
 
-				<label htmlFor="role">Role</label>
-				<input
-					id="role"
-					value={role}
-					aria-invalid={Boolean(fieldErrors.role)}
-					aria-describedby={fieldErrors.role ? 'role-error' : undefined}
-					onChange={(event) => setRole(event.target.value)}
-					required
-				/>
-				{fieldErrors.role && (
-					<p id="role-error">{fieldErrors.role.join(' ')}</p>
-				)}
 
-				<JobDetailsFields prefix="create" jobUrl={jobUrl} setJobUrl={setJobUrl}
-					location={location} setLocation={setLocation} workMode={workMode}
-					setWorkMode={setWorkMode} errors={fieldErrors} />
-
-				{createError && <p role="alert">{createError}</p>}
-				<button type="submit" disabled={isCreating}>
-					{isCreating ? 'Adding' : 'Add application'}
-				</button>
-			</form>
-
-			<section aria-labelledby="summary-heading">
-				<h2 id="summary-heading">All your applications</h2>
+			<section className="summary-section" aria-labelledby="summary-heading">
+				<div className="section-heading"><div><p className="eyebrow">THE BIG PICTURE</p><h2 id="summary-heading">All your applications</h2><p>Counts across all your applications.</p></div></div>
 				{summaryError && <p role="alert">{summaryError}</p>}
 				{!summary && !summaryError && <p>Loading summary…</p>}
 				{summary && !summaryError && (
-					<ul>
-						<li>Total: {summary.total}</li>
-						<li>Saved: {summary.saved}</li>
-						<li>Applied: {summary.applied}</li>
-						<li>Interviewing: {summary.interviewing}</li>
-						<li>Offer: {summary.offer}</li>
-						<li>Rejected: {summary.rejected}</li>
-						<li>Withdrawn: {summary.withdrawn}</li>
+					<ul className="summary-grid">
+						{['total', 'saved', 'applied', 'interviewing', 'offer', 'rejected', 'withdrawn'].map((status) => (
+							<li key={status}><span className="summary-label">{status}</span><strong className="summary-value">{summary[status]}</strong></li>
+						))}
 					</ul>
 				)}
 			</section>
 
-			<h2>My applications</h2>
+			<section className="applications-section"><div className="section-heading"><div><p className="eyebrow">YOUR PIPELINE</p><h2>My applications</h2><p>Search and manage your opportunities.</p></div></div>
 
 			<label htmlFor="status-filter">Filter by status</label>
 			<select
@@ -419,7 +381,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 				<button type="submit">Search</button>
 			</form>
 
-			<p>Total applications: {totalCount}</p>
+			<p className="result-count">{totalCount} {totalCount === 1 ? 'application' : 'applications'} found</p>
 			{deleteError && <p role="alert">{deleteError}</p>}
 			<button type="button" onClick={refreshApplications} disabled={isLoading}>
 				Refresh list
@@ -485,9 +447,50 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 					Next
 				</button>
 			</nav>
+			</section>
+
+
+			<section className="panel create-panel"><div className="section-heading"><div><p className="eyebrow">GET STARTED</p><h2>Add an application</h2><p>Save an opportunity to your tracker.</p></div></div>
+			<form className="application-form" onSubmit={handleCreate}>
+				<label htmlFor="company">Company</label>
+				<input
+					id="company"
+					value={company}
+					aria-invalid={Boolean(fieldErrors.company)}
+					aria-describedby={fieldErrors.company ? 'company-error' : undefined}
+					onChange={(event) => setCompany(event.target.value)}
+					required
+				/>
+				{fieldErrors.company && (
+					<p id="company-error">{fieldErrors.company.join(' ')}</p>
+				)}
+
+				<label htmlFor="role">Role</label>
+				<input
+					id="role"
+					value={role}
+					aria-invalid={Boolean(fieldErrors.role)}
+					aria-describedby={fieldErrors.role ? 'role-error' : undefined}
+					onChange={(event) => setRole(event.target.value)}
+					required
+				/>
+				{fieldErrors.role && (
+					<p id="role-error">{fieldErrors.role.join(' ')}</p>
+				)}
+
+				<JobDetailsFields prefix="create" jobUrl={jobUrl} setJobUrl={setJobUrl}
+					location={location} setLocation={setLocation} workMode={workMode}
+					setWorkMode={setWorkMode} errors={fieldErrors} />
+
+				{createError && <p role="alert">{createError}</p>}
+				<button type="submit" disabled={isCreating}>
+					{isCreating ? 'Adding' : 'Add application'}
+				</button>
+			</form>
+			</section>
 
 			{editingApplication && (
-				<form className="application-form" onSubmit={handleUpdate}>
+				<form className="application-form panel edit-panel" onSubmit={handleUpdate}>
 					<h2>Edit application</h2>
 					<label htmlFor="edit-company">Company</label>
 					<input
