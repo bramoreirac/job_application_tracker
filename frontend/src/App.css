@@ -79,6 +79,8 @@
 .summary-grid { gap: 0; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
 .summary-grid li { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 102px; padding: 14px; border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0; text-align: left; background: var(--bg); }
 .summary-grid li:first-child { background: #18171d; color: #fcfbfc; border-color: var(--border); }
+.summary-grid li,
+.summary-grid li:first-child { color: #fc6d26; }
 .summary-label { font: 500 .7rem/1.3 var(--mono); text-transform: uppercase; }
 .summary-value { font: 500 1.7rem/1 var(--mono); }
 .application-page input, .application-page select, .application-page textarea, .login-form input, .register-form input { border: 1px solid var(--text); border-radius: 4px; background: var(--input-bg); }
