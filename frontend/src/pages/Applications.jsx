@@ -1,5 +1,36 @@
 import { useEffect, useState } from "react";
 
+function JobDetailsFields({ prefix, jobUrl, setJobUrl, location, setLocation, workMode, setWorkMode, errors }) {
+	const renderError = (field) => {
+		const error = errors[field]
+		return error && <p id={`${prefix}-${field}-error`}>{Array.isArray(error) ? error.join(' ') : error}</p>
+	}
+
+	return (
+		<>
+			<label htmlFor={`${prefix}-job-url`}>Job URL (optional)</label>
+			<input id={`${prefix}-job-url`} type="url" maxLength={500} value={jobUrl}
+				onChange={(event) => setJobUrl(event.target.value)}
+				aria-invalid={Boolean(errors.job_url)} aria-describedby={errors.job_url ? `${prefix}-job_url-error` : undefined} />
+			{renderError('job_url')}
+			<label htmlFor={`${prefix}-location`}>Location (optional)</label>
+			<input id={`${prefix}-location`} maxLength={120} value={location}
+				onChange={(event) => setLocation(event.target.value)}
+				aria-invalid={Boolean(errors.location)} aria-describedby={errors.location ? `${prefix}-location-error` : undefined} />
+			{renderError('location')}
+			<label htmlFor={`${prefix}-work-mode`}>Work mode</label>
+			<select id={`${prefix}-work-mode`} value={workMode}
+				onChange={(event) => setWorkMode(event.target.value)}
+				aria-invalid={Boolean(errors.work_mode)} aria-describedby={errors.work_mode ? `${prefix}-work_mode-error` : undefined}>
+				<option value="remote">Remote</option>
+				<option value="hybrid">Hybrid</option>
+				<option value="onsite">On-site</option>
+			</select>
+			{renderError('work_mode')}
+		</>
+	)
+}
+
 
 function Applications({ token, message, error, isSubmitting, handleLogout, onSessionExpired }) {
 
@@ -9,12 +40,18 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	const [refreshCount, setRefreshCount] = useState(0)
 	const [company, setCompany] = useState('')
 	const [role, setRole] = useState('')
+	const [jobUrl, setJobUrl] = useState('')
+	const [location, setLocation] = useState('')
+	const [workMode, setWorkMode] = useState('remote')
 	const [isCreating, setIsCreating] = useState(false)
 	const [createError, setCreateError] = useState('')
 	const [fieldErrors, setFieldErrors] = useState({})
 	const [editingApplication, setEditingApplication] = useState(null)
 	const [editCompany, setEditCompany] = useState('')
 	const [editRole, setEditRole] = useState('')
+	const [editJobUrl, setEditJobUrl] = useState('')
+	const [editLocation, setEditLocation] = useState('')
+	const [editWorkMode, setEditWorkMode] = useState('remote')
 	const [isUpdating, setIsUpdating] = useState(false)
 	const [updateError, setUpdateError] = useState('')
 	const [updateFieldErrors, setUpdateFieldErrors] = useState({})
@@ -64,7 +101,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 						Authorization: `Token ${token}`,
 						'Content-Type': 'application/json',
 					},
-					body: JSON.stringify({ company, role }),
+					body: JSON.stringify({ company, role, job_url: jobUrl, location, work_mode: workMode }),
 				},
 			)
 
@@ -84,6 +121,10 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 
 			setCompany('')
 			setRole('')
+			setJobUrl('')
+			setLocation('')
+			setWorkMode('remote')
+			setPage(1)
 			refreshApplications()
 		} catch {
 			setCreateError('Unable to create application: Please try again.')
@@ -110,6 +151,9 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 					body: JSON.stringify({
 						company: editCompany,
 						role: editRole,
+						job_url: editJobUrl,
+						location: editLocation,
+						work_mode: editWorkMode,
 						notes: editNotes,
 						status: editStatus,
 						applied_on: editAppliedOn || null,
@@ -130,6 +174,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			if (!response.ok) throw new Error(`HTTP ${response.status}`)
 
 			setEditingApplication(null)
+			setPage(1)
 			refreshApplications()
 		} catch {
 			setUpdateError('Unable to update the application. Please try again.')
@@ -300,6 +345,10 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 					<p id="role-error">{fieldErrors.role.join(' ')}</p>
 				)}
 
+				<JobDetailsFields prefix="create" jobUrl={jobUrl} setJobUrl={setJobUrl}
+					location={location} setLocation={setLocation} workMode={workMode}
+					setWorkMode={setWorkMode} errors={fieldErrors} />
+
 				{createError && <p role="alert">{createError}</p>}
 				<button type="submit" disabled={isCreating}>
 					{isCreating ? 'Adding' : 'Add application'}
@@ -388,6 +437,16 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 				{applications.map((application) => (
 					<li className="application-card" key={application.id}>
 						<span className="application-card-title">{application.company} — {application.role}</span>
+						<div className="application-card-details">
+							<p>Status: {application.status}</p>
+							{application.applied_on && <p>Application date: {application.applied_on}</p>}
+							<p>Work mode: {application.work_mode}</p>
+							{application.location && <p>Location: {application.location}</p>}
+							{application.job_url && /^https?:\/\//i.test(application.job_url) && (
+								<p><a href={application.job_url} target="_blank" rel="noopener noreferrer">View job posting</a></p>
+							)}
+							{application.notes && <p>Notes: {application.notes}</p>}
+						</div>
 						<button
 							type="button"
 							disabled={isUpdating}
@@ -395,6 +454,9 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 								setEditingApplication(application)
 								setEditCompany(application.company)
 								setEditRole(application.role)
+								setEditJobUrl(application.job_url)
+								setEditLocation(application.location)
+								setEditWorkMode(application.work_mode)
 								setUpdateError('')
 								setUpdateFieldErrors({})
 								setEditNotes(application.notes)
@@ -452,6 +514,10 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 					{updateFieldErrors.role && (
 						<p id="edit-role-error">{updateFieldErrors.role.join(' ')}</p>
 					)}
+
+					<JobDetailsFields prefix="edit" jobUrl={editJobUrl} setJobUrl={setEditJobUrl}
+						location={editLocation} setLocation={setEditLocation} workMode={editWorkMode}
+						setWorkMode={setEditWorkMode} errors={updateFieldErrors} />
 
 					<label htmlFor="edit-notes">Notes</label>
 					<textarea

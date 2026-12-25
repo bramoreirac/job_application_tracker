@@ -99,6 +99,13 @@
   color: var(--text-h);
 }
 
+.application-card-details {
+  flex-basis: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .application-card button {
   min-height: 44px;
   padding: 8px 12px;
