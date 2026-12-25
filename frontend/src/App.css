@@ -72,3 +72,90 @@
   background: var(--code-bg);
   cursor: not-allowed;
 }
+
+.application-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.application-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.application-card-title {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+  color: var(--text-h);
+}
+
+.application-card button {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.application-card button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.application-page {
+  width: min(100%, 760px);
+  min-width: 0;
+  text-align: left;
+}
+
+.application-form,
+.application-search {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 24px;
+}
+
+.application-page input,
+.application-page select,
+.application-page textarea,
+.application-page button {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+}
+
+.application-form input,
+.application-form select,
+.application-form textarea,
+.application-search input {
+  width: 100%;
+  min-width: 0;
+}
+
+.application-page :is(input, select, textarea, button):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.application-page nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 480px) {
+  .health-page {
+    padding: 16px;
+  }
+}
