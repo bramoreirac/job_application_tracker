@@ -139,6 +139,12 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	}
 
 	async function handleDelete(application) {
+
+		const confirmed = window.confirm(
+			`Delete the application for ${application.role} at ${application.company}?`,
+		)
+		if (!confirmed) return
+
 		setDeletingId(application.id)
 		setDeleteError('')
 
@@ -254,7 +260,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 	}, [token, onSessionExpired, refreshCount])
 
 	return (
-		<div>
+		<div className="application-page">
 			<p role="status">{message}</p>
 			{error && <p role="alert">{error}</p>}
 			<button
@@ -267,7 +273,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			</button>
 
 			<h2>Add an application</h2>
-			<form onSubmit={handleCreate}>
+			<form className="application-form" onSubmit={handleCreate}>
 				<label htmlFor="company">Company</label>
 				<input
 					id="company"
@@ -340,7 +346,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 				<option value="withdrawn">Withdrawn</option>
 			</select>
 
-			<form
+			<form className="application-search"
 				onSubmit={(event) => {
 					event.preventDefault()
 					const nextSearch = searchInput.trim()
@@ -378,10 +384,10 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 						: 'No applications yet.'}
 				</p>
 			)}
-			<ul>
+			<ul className="application-list">
 				{applications.map((application) => (
-					<li key={application.id}>
-						{application.company} — {application.role}
+					<li className="application-card" key={application.id}>
+						<span className="application-card-title">{application.company} — {application.role}</span>
 						<button
 							type="button"
 							disabled={isUpdating}
@@ -419,7 +425,7 @@ function Applications({ token, message, error, isSubmitting, handleLogout, onSes
 			</nav>
 
 			{editingApplication && (
-				<form onSubmit={handleUpdate}>
+				<form className="application-form" onSubmit={handleUpdate}>
 					<h2>Edit application</h2>
 					<label htmlFor="edit-company">Company</label>
 					<input
