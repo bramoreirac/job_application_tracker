@@ -9,7 +9,7 @@ A private job application tracker built step by step with React and Django. The 
 - **Stage 3 in progress:** Django registration, token login, current-user, and logout endpoints are implemented with protected API defaults. React has login and registration pages and a protected `/applications` route with logout.
 - Registration and login have a shared anonymous throttle of 10 requests per minute. Automated tests cover that limit, the login contract, registration, missing and invalid tokens, and logout token invalidation. Local API and browser checks covered registration, login, logout, route redirects, token invalidation, and returning to login after a browser reload. Broader authentication and validation tests remain to be written.
 - **Stage 4 in progress:** the owner-scoped application API supports create, list, retrieve, update, and delete, with serializer validation and endpoint tests for authentication, ownership, and date transitions. The React page supports creating, listing, editing, and deleting applications; the basic flow and date validation have been checked in the browser. Further frontend refinement and broader verification remain.
-- **Stage 5 in progress:** the list API supports validated status filtering and case-insensitive company/role search, with tests for their combination and owner isolation. Page-number pagination and React navigation are implemented; page boundaries and deleting the last item on a page have been checked in the browser. The summary API returns owner-scoped counts and has endpoint tests. Frontend filter controls and summary display remain to be built.
+- **Stage 5 in progress:** the list API supports validated status filtering, case-insensitive company/role search, and pagination. The frontend includes filter controls, page navigation, owner-scoped summary counts, and responsive application cards. Combined filters, summary behavior, pagination boundaries, deletion of the last item on a page, and the phone-width layout have been checked in the browser. Broader verification remains.
 - The Django schema viewer is configured locally, and the VS Code SQLite Viewer has been installed. Bruno request examples are in `bruno/`; its local secret variables keep token and password values out of the collection files. Hosted PostgreSQL and deployment remain pending.
 
 ## Stack
@@ -108,7 +108,7 @@ Authenticated requests use the same `Authorization: Token <value>` header. `GET 
 
 The list accepts `?status=applied` and `?search=python`, separately or together. Status must be a valid model choice (an empty or unsupported value returns 400); search matches company or role case-insensitively. Both filters apply only to the authenticated user's records, and `count` reflects the filtered result.
 
-`GET /api/applications/summary/` returns `total` and counts for `saved`, `applied`, `interviewing`, `offer`, `rejected`, and `withdrawn`, including zero values. It requires authentication and counts all applications owned by the user, independently of list search and status filters. The summary endpoint has not yet been connected to the frontend.
+`GET /api/applications/summary/` returns `total` and counts for `saved`, `applied`, `interviewing`, `offer`, `rejected`, and `withdrawn`, including zero values. It requires authentication and counts all applications owned by the user, independently of list search and status filters. The frontend displays these counts as “All your applications.”
 
 ## Repository layout
 

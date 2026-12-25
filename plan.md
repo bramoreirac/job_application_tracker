@@ -183,8 +183,9 @@ CORS allows exact frontend origins and Authorization/Content-Type; this token fl
 - [x] Implement and test owner-scoped status filtering and case-insensitive company/role search, including their combination.
 - [x] Implement 20-record page-number pagination and React previous/next navigation; verify page boundaries and deletion of the last record on a page in the browser.
 - [x] Implement and test owner-scoped summary status counts, including zero values, authentication, and independence from list filters.
-- [ ] Build frontend filter controls, summary display, and responsive cards/table.
-- [ ] Test filters together, empty pages, and summary privacy.
+- [x] Build frontend filter controls, summary display, and responsive application cards; check the phone-width layout.
+- [x] Test combined filters and summary isolation, including owner isolation in API tests and filter behavior in the browser.
+- [ ] Broaden verification of empty page boundaries and summary privacy as the project evolves.
 
 ### 6. Verification
 - [ ] Run focused Django/DRF tests for auth, ownership on every route, field/partial-update validation, filters, pagination, summary, logout.
