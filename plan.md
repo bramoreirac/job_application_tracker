@@ -162,7 +162,7 @@ CORS allows exact frontend origins and Authorization/Content-Type; this token fl
 - [x] Configure /login, /register, and protected /applications routes; add the registration form and a signed-in placeholder.
 - [x] Exercise frontend registration, invalid credentials, login/logout, and route redirects in the browser.
 - [x] Verify frontend reload behavior: reloading while signed in redirects to login.
-- [ ] Build the applications tracker dashboard and connect it to the API.
+- [x] Build the applications tracker dashboard and connect it to the API.
 - [x] Align the login response and invalid-credentials status with the planned API contract.
 - [x] Add shared anonymous authentication throttling for login and registration, with a focused limit test.
 - [x] Add automated tests for the login response and generic login errors.
@@ -181,9 +181,13 @@ CORS allows exact frontend origins and Authorization/Content-Type; this token fl
 
 ### 5. Search, filters, summary, pagination
 - [x] Implement and test owner-scoped status filtering and case-insensitive company/role search, including their combination.
-- [ ] Implement pagination and summary status counts.
-- [ ] Build frontend controls, navigation, responsive cards/table.
-- [ ] Test filters together, empty pages, and summary privacy.
+- [x] Implement 20-record page-number pagination and React previous/next navigation; verify page boundaries and deletion of the last record on a page in the browser.
+- [x] Implement and test owner-scoped summary status counts, including zero values, authentication, and independence from list filters.
+- [x] Build frontend filter controls, summary display, and responsive application cards; check the phone-width layout.
+- [x] Refine the dashboard styling and add a persisted light/dark theme switch.
+- [ ] Check the latest theme styling and light-mode Total card at desktop and phone widths; verify theme persistence after reload.
+- [x] Test combined filters and summary isolation, including owner isolation in API tests and filter behavior in the browser.
+- [ ] Broaden verification of empty page boundaries and summary privacy as the project evolves.
 
 ### 6. Verification
 - [ ] Run focused Django/DRF tests for auth, ownership on every route, field/partial-update validation, filters, pagination, summary, logout.

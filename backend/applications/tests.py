@@ -346,8 +346,8 @@ class ApplicationAPITests(APITestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]["id"], str(own_application.id))
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(response.data["results"][0]["id"], str(own_application.id))
 
     def test_list_requires_authentication(self):
         self.client.force_authenticate(user=None)
@@ -613,9 +613,9 @@ class ApplicationAPITests(APITestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 1)
-        self.assertEqual(response.data[0]["status"], "applied")
-        self.assertEqual(response.data[0]["id"], str(application.id))
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(response.data["results"][0]["status"], "applied")
+        self.assertEqual(response.data["results"][0]["id"], str(application.id))
 
     def test_filter_rejects_invalid_status(self):
         for value in ("unknown", ""):
@@ -640,7 +640,7 @@ class ApplicationAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
-            {item["id"] for item in response.data},
+            {item["id"] for item in response.data["results"]},
             {str(company_match.id), str(role_match.id)},
         )
 
@@ -676,7 +676,7 @@ class ApplicationAPITests(APITestCase):
         response = self.client.get(self.url, {"search": "python", "status": "applied"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual([item["id"] for item in response.data], [str(matching_app.id)])
+        self.assertEqual([item["id"] for item in response.data["results"]], [str(matching_app.id)])
 
     def test_search_with_no_matches_returns_empty_list(self):
         Application.objects.create(
@@ -688,4 +688,71 @@ class ApplicationAPITests(APITestCase):
         response = self.client.get(self.url, {"search": "not-present"})
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data, [])
+        self.assertEqual(response.data["results"], [])
+
+    def test_list_paginates_applications(self):
+
+        for index in range(21):
+            Application.objects.create(
+                owner=self.user,
+                company=f"Company {index}",
+                role="Developer",
+            )
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 21)
+        self.assertEqual(len(response.data["results"]), 20)
+        self.assertIsNotNone(response.data["next"])
+        self.assertIsNone(response.data["previous"])
+
+        response = self.client.get(self.url, {"page": 2})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertIsNone(response.data["next"])
+        self.assertIsNotNone(response.data["previous"])
+
+    def test_summary_counts_only_own_applications_and_includes_zeroes(self):
+        Application.objects.create(owner=self.user, company="First", role="Developer", status="saved")
+        Application.objects.create(owner=self.user, company="Second", role="Designer", status="saved")
+        Application.objects.create(owner=self.user, company="Third", role="Analyst", status="applied")
+        other_user = get_user_model().objects.create_user(
+            username="summary_other_user", password="Synthetic-test-passphrase-654!"
+        )
+        Application.objects.create(owner=other_user, company="Other", role="Developer", status="offer")
+
+        response = self.client.get(reverse("application-summary"), {"status": "offer", "search": "Other"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {
+            "saved": 2,
+            "applied": 1,
+            "interviewing": 0,
+            "offer": 0,
+            "rejected": 0,
+            "withdrawn": 0,
+            "total": 3,
+        })
+
+    def test_summary_empty_for_user_with_no_applications(self):
+        response = self.client.get(reverse("application-summary"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {
+            "saved": 0,
+            "applied": 0,
+            "interviewing": 0,
+            "offer": 0,
+            "rejected": 0,
+            "withdrawn": 0,
+            "total": 0,
+        })
+
+    def test_summary_requires_authentication(self):
+        self.client.force_authenticate(user=None)
+
+        response = self.client.get(reverse("application-summary"))
+
+        self.assertEqual(response.status_code, 401)

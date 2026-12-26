@@ -8,8 +8,9 @@ A private job application tracker built step by step with React and Django. The 
 - **Stage 2 complete:** the `applications` app has an `Application` model, an initial migration applied to local SQLite, and a completed synthetic ORM create/filter/update/delete exercise.
 - **Stage 3 in progress:** Django registration, token login, current-user, and logout endpoints are implemented with protected API defaults. React has login and registration pages and a protected `/applications` route with logout.
 - Registration and login have a shared anonymous throttle of 10 requests per minute. Automated tests cover that limit, the login contract, registration, missing and invalid tokens, and logout token invalidation. Local API and browser checks covered registration, login, logout, route redirects, token invalidation, and returning to login after a browser reload. Broader authentication and validation tests remain to be written.
-- **Stage 4 in progress:** the owner-scoped application API supports create, list, retrieve, update, and delete, with serializer validation and endpoint tests for authentication, ownership, and date transitions. The React page supports creating, listing, editing, and deleting applications; the basic flow and date validation have been checked in the browser. Further frontend refinement and broader verification remain.
-- **Stage 5 started:** the list API supports validated status filtering and case-insensitive company/role search, with tests for their combination and owner isolation. Frontend filter controls, pagination, and summary counts remain to be built.
+- **Stage 4 in progress:** the owner-scoped application API supports create, list, retrieve, update, and delete, with serializer validation and endpoint tests for authentication, ownership, and date transitions. The React page supports creating, listing, editing, and deleting applications, including job details; the basic flow and date validation have been checked in the browser. Broader verification remains.
+- **Stage 5 in progress:** the list API supports validated status filtering, case-insensitive company/role search, and pagination. The frontend includes filter controls, page navigation, owner-scoped summary counts, and responsive application cards. Combined filters, summary behavior, pagination boundaries, deletion of the last item on a page, and the phone-width layout have been checked in the browser. Broader verification remains.
+- The dashboard has a GitLab-inspired layout and a light/dark switch with SVG icons. The selected theme is saved in browser local storage, falling back to the system preference when no selection is saved. The light-mode Total card uses a peach background; visual verification of the latest theme styling at desktop and phone widths remains.
 - The Django schema viewer is configured locally, and the VS Code SQLite Viewer has been installed. Bruno request examples are in `bruno/`; its local secret variables keep token and password values out of the collection files. Hosted PostgreSQL and deployment remain pending.
 
 ## Stack
@@ -55,6 +56,8 @@ npm run dev
 ```
 
 Open `http://localhost:5173`. The backend health endpoint is `http://127.0.0.1:8000/api/health/`. For existing setups, keep the existing `.env` and `.env.local` files instead of overwriting them.
+
+The header theme switch changes between light and dark mode. The theme preference is stored separately from authentication; the login token remains in memory only.
 
 ## Run locally on Windows PowerShell
 
@@ -104,9 +107,11 @@ Anonymous registration and login requests share a limit of 10 per minute per cli
 
 ## Application API
 
-Authenticated requests use the same `Authorization: Token <value>` header. `GET /api/applications/` currently returns an unpaginated list; `POST` creates a record with the authenticated user as owner. `GET`, `PATCH`, and `DELETE` on `/api/applications/<uuid>/` operate on owned records; another user's ID returns 404. Successful deletion returns an empty 204 response.
+Authenticated requests use the same `Authorization: Token <value>` header. `GET /api/applications/` returns a page-number paginated object with `count`, `next`, `previous`, and `results`; pages contain up to 20 records. Use `?page=2` for the next page. `POST` creates a record with the authenticated user as owner. `GET`, `PATCH`, and `DELETE` on `/api/applications/<uuid>/` operate on owned records; another user's ID returns 404. Successful deletion returns an empty 204 response.
 
-The list accepts `?status=applied` and `?search=python`, separately or together. Status must be a valid model choice (an empty or unsupported value returns 400); search matches company or role case-insensitively. Both filters apply only to the authenticated user's records. Pagination and summary endpoints are planned, not yet implemented.
+The list accepts `?status=applied` and `?search=python`, separately or together. Status must be a valid model choice (an empty or unsupported value returns 400); search matches company or role case-insensitively. Both filters apply only to the authenticated user's records, and `count` reflects the filtered result.
+
+`GET /api/applications/summary/` returns `total` and counts for `saved`, `applied`, `interviewing`, `offer`, `rejected`, and `withdrawn`, including zero values. It requires authentication and counts all applications owned by the user, independently of list search and status filters. The frontend displays these counts as “All your applications.”
 
 ## Repository layout
 
