@@ -29,7 +29,7 @@ h1, h2, p { margin: 0; }
 
 /* Design guide: graphite, paper, restrained violet, and mono labels. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   font-family: 'GitLab Sans', 'Segoe UI', system-ui, sans-serif;
   color: #18171d;
   background: #fcfbfc;
@@ -47,8 +47,8 @@ h1, h2, p { margin: 0; }
 }
 a { color: #67449f; }
 :focus-visible { outline: 3px solid #7759c2; outline-offset: 3px; }
-@media (prefers-color-scheme: dark) {
-  :root {
+:root[data-theme="dark"] {
+    color-scheme: dark;
     color: #f7f7f5;
     background: #18171d;
     --text: #c8c5ce;
@@ -61,7 +61,6 @@ a { color: #67449f; }
     --button-fill: #fcfbfc;
     --button-text: #18171d;
     --input-bg: #242329;
-  }
-  a { color: #d0bbff; }
-  :focus-visible { outline-color: #d0bbff; }
 }
+:root[data-theme="dark"] a { color: #d0bbff; }
+:root[data-theme="dark"] :focus-visible { outline-color: #d0bbff; }

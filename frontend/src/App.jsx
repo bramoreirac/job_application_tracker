@@ -5,12 +5,37 @@ import Applications from './pages/Applications.jsx'
 import Register from './pages/Register.jsx'
 import { Routes, Route, Navigate } from 'react-router'
 
+function initialTheme() {
+  try {
+    const saved = localStorage.getItem('job-tracker-theme')
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {
+    // The system preference still works when storage is unavailable.
+  }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
 function App() {
   const [health, setHealth] = useState('Checking API…')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [token, setToken] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [theme, setTheme] = useState(initialTheme)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
+  function toggleTheme() {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    setTheme(nextTheme)
+    try {
+      localStorage.setItem('job-tracker-theme', nextTheme)
+    } catch {
+      // Switching still works for this session.
+    }
+  }
 
   const handleSessionExpired = useCallback(() => {
     setToken(null)
@@ -77,6 +102,15 @@ function App() {
         </div>
         <div className="brand-copy"><span>YOUR CAREER WORKSPACE</span><h1>Job Tracker</h1></div>
         <p className="connection-status"><span className={health === 'ok' ? 'status-dot is-online' : 'status-dot'} aria-hidden="true" /> API: <strong>{health === 'ok' ? 'Connected' : health}</strong></p>
+        <button type="button" className="theme-toggle" role="switch" aria-label="Dark mode" aria-checked={theme === 'dark'} onClick={toggleTheme} title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
+          <span className="theme-toggle-indicator" aria-hidden="true" />
+          <svg className="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" />
+          </svg>
+          <svg className="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20.5 15.3A8.5 8.5 0 0 1 8.7 3.5a8.5 8.5 0 1 0 11.8 11.8Z" />
+          </svg>
+        </button>
       </header>
 
       <Routes>
